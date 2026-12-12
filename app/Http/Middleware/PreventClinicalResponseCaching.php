@@ -14,6 +14,8 @@ class PreventClinicalResponseCaching
         $response = $next($request);
         $response->headers->set('Cache-Control', 'no-store, private');
 
+        $response->headers->set('Referrer-Policy', 'no-referrer');
+
         return $response;
     }
 }

@@ -55,11 +55,11 @@
                         <dd class="text-lg font-semibold text-violet-900">{{ $historial->totalCuotaModeradora }} COP</dd>
                     </div>
                 </dl>
-                <p class="text-sm text-gray-600">Los recaudos de cuota moderadora se incorporarán en el Sprint 4.</p>
 
                 @if ($historial->movimientos->isEmpty())
                     <p class="text-sm text-gray-600">No se encontraron movimientos para los filtros seleccionados.</p>
                 @else
+                    @php($verComprobanteCuota = Gate::allows('emitirComprobanteCuota'))
                     @php($verComprobante = Gate::allows('emitirComprobanteParticular'))
                     <div class="relative overflow-x-auto" tabindex="0" role="region" aria-label="Tabla de movimientos">
                         <table class="w-full text-left text-sm">
@@ -77,11 +77,15 @@
                                 @foreach ($historial->movimientos as $movimiento)
                                     <tr>
                                         <td class="whitespace-nowrap px-3 py-3">{{ $movimiento['fecha'] }}</td>
-                                        <td class="px-3 py-3">Pago particular</td>
+                                        <td class="px-3 py-3">{{ $movimiento['tipo'] === 'PARTICULAR' ? 'Pago particular' : 'Cuota moderadora' }}</td>
                                         <th scope="row" class="whitespace-nowrap px-3 py-3 font-medium">
                                             {{ $movimiento['comprobante'] }}
                                             @if ($verComprobante && $movimiento['tipo'] === 'PARTICULAR')
                                                 <a href="{{ route('pagos-particulares.comprobantes.buscar', ['numero_recibo' => $movimiento['comprobante']]) }}" class="block font-medium text-violet-700 underline">
+                                                    Ver comprobante<span class="sr-only"> {{ $movimiento['comprobante'] }}</span>
+                                                </a>
+                                            @elseif ($verComprobanteCuota && $movimiento['tipo'] === 'CUOTA_MODERADORA')
+                                                <a href="{{ route('recaudos.comprobantes.buscar', ['numero_comprobante' => $movimiento['comprobante']]) }}" class="block font-medium text-violet-700 underline">
                                                     Ver comprobante<span class="sr-only"> {{ $movimiento['comprobante'] }}</span>
                                                 </a>
                                             @endif

@@ -105,7 +105,7 @@
             </div>
         @endcanany
 
-        @canany(['liquidarParticular', 'registrarPagoParticular', 'emitirComprobanteParticular', 'consultarPagosParticulares'])
+        @canany(['liquidarParticular', 'registrarPagoParticular', 'emitirComprobanteParticular', 'consultarPagosParticulares', 'anularPagoParticular'])
             <div class="med-nav-group" role="group" aria-labelledby="med-nav-particular">
                 <p id="med-nav-particular" class="med-nav-label">Pagos particulares</p>
                 @can('liquidarParticular')
@@ -119,6 +119,48 @@
                 @endcan
                 @can('consultarPagosParticulares')
                     <x-shell-link :href="route('pagos-particulares.consultas.index')" icon="document" :active="request()->routeIs('pagos-particulares.consultas.index')">Consultar pagos particulares</x-shell-link>
+                @endcan
+                @can('anularPagoParticular')
+                    <x-shell-link :href="route('pagos-particulares.anulaciones.index')" icon="document" :active="request()->routeIs('pagos-particulares.anulaciones.*')">Anular pago particular</x-shell-link>
+                @endcan
+            </div>
+        @endcanany
+
+        @canany(['liquidarCuotaModeradora', 'registrarRecaudo', 'emitirComprobanteCuota', 'consultarRecaudos', 'anularRecaudo'])
+            <div class="med-nav-group" role="group" aria-labelledby="med-nav-cuotas">
+                <p id="med-nav-cuotas" class="med-nav-label">Cuota moderadora</p>
+                @can('liquidarCuotaModeradora')
+                    <x-shell-link :href="route('cuotas.liquidaciones.index')" icon="document" :active="request()->routeIs('cuotas.liquidaciones.*')">Liquidar cuota moderadora</x-shell-link>
+                @endcan
+                @can('registrarRecaudo')
+                    <x-shell-link :href="route('cuotas.recaudos.index')" icon="document" :active="request()->routeIs('cuotas.recaudos.*')">Registrar recaudo</x-shell-link>
+                @endcan
+                @can('emitirComprobanteCuota')
+                    <x-shell-link :href="route('recaudos.comprobantes.index')" icon="document" :active="request()->routeIs('recaudos.comprobantes.*')">Emitir comprobante de cuota moderadora</x-shell-link>
+                @endcan
+                @can('consultarRecaudos')
+                    <x-shell-link :href="route('recaudos.consultas.index')" icon="document" :active="request()->routeIs('recaudos.consultas.*')">Consultar recaudos</x-shell-link>
+                @endcan
+                @can('anularRecaudo')
+                    <x-shell-link :href="route('recaudos.anulaciones.index')" icon="document" :active="request()->routeIs('recaudos.anulaciones.*')">Anular recaudo</x-shell-link>
+                @endcan
+            </div>
+        @endcanany
+
+        @canany(['crearTramiteEps', 'adjuntarSoporteEps', 'radicarTramiteEps', 'actualizarEstadoTramiteEps'])
+            <div class="med-nav-group" role="group" aria-labelledby="med-nav-tramites">
+                <p id="med-nav-tramites" class="med-nav-label">Trámites EPS</p>
+                @can('crearTramiteEps')
+                    <x-shell-link :href="route('tramites-eps.creacion.index')" icon="document" :active="request()->routeIs('tramites-eps.creacion.*')">Crear trámite de cobro EPS</x-shell-link>
+                @endcan
+                @can('adjuntarSoporteEps')
+                    <x-shell-link :href="route('tramites-eps.soportes.index')" icon="document" :active="request()->routeIs('tramites-eps.soportes.*')">Adjuntar soporte</x-shell-link>
+                @endcan
+                @can('radicarTramiteEps')
+                    <x-shell-link :href="route('tramites-eps.radicaciones.index')" icon="document" :active="request()->routeIs('tramites-eps.radicaciones.*')">Registrar radicación simulada</x-shell-link>
+                @endcan
+                @can('actualizarEstadoTramiteEps')
+                    <x-shell-link :href="route('tramites-eps.estados.index')" icon="document" :active="request()->routeIs('tramites-eps.estados.*')">Actualizar estado de trámite EPS</x-shell-link>
                 @endcan
             </div>
         @endcanany

@@ -44,4 +44,26 @@ class Liquidacion extends Model
     {
         return $this->hasOne(PagoParticular::class, 'liquidacion_vigente_id');
     }
+
+    public function recaudos(): HasMany
+    {
+        return $this->hasMany(RecaudoCuotaModeradora::class);
+    }
+
+    public function recaudoVigente(): HasOne
+    {
+        return $this->hasOne(RecaudoCuotaModeradora::class, 'liquidacion_vigente_id');
+    }
+
+    public function estadoCuota(): string
+    {
+        if ($this->valor_total === '0.00') {
+            return 'EXENTA';
+        }
+
+        $vigente = $this->getAttribute('recaudo_vigente_exists')
+            ?? ($this->relationLoaded('recaudoVigente') ? $this->recaudoVigente !== null : $this->recaudoVigente()->exists());
+
+        return $vigente ? 'PAGADA' : 'PENDIENTE_PAGO';
+    }
 }

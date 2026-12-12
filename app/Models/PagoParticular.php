@@ -23,13 +23,13 @@ class PagoParticular extends Model
         'observacion', 'estado', 'creado_por', 'clave_envio', 'huella_envio',
     ];
 
-    protected $hidden = ['observacion', 'clave_envio', 'huella_envio'];
+    protected $hidden = ['observacion', 'clave_envio', 'huella_envio', 'motivo_anulacion'];
 
     protected function casts(): array
     {
         return [
             'valor_pagado' => 'decimal:2', 'fecha_pago' => 'date',
-            'fecha_registro' => 'datetime', 'observacion' => 'encrypted',
+            'fecha_registro' => 'datetime', 'observacion' => 'encrypted', 'motivo_anulacion' => 'encrypted', 'fecha_anulacion' => 'datetime',
         ];
     }
 

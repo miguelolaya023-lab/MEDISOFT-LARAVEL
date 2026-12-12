@@ -76,7 +76,7 @@ class HistorialPagosPacienteTest extends TestCase
         return ['fecha_inicial' => '2026-11-23', 'fecha_final' => '2026-11-24'];
     }
 
-    public function test_fallback_de_ca01401_solo_rf014_puede_localizar_por_documento_y_leer_pagos_del_paciente(): void
+    public function test_solo_rf014_puede_localizar_por_documento_y_leer_pagos_del_paciente(): void
     {
         $actor = $this->actor();
         $principal = Paciente::factory()->create(['numero_documento' => '001234', 'tipo_documento' => 'CC']);
@@ -93,7 +93,7 @@ class HistorialPagosPacienteTest extends TestCase
         $this->get(route('pagos-particulares.consultas.index'))->assertForbidden();
         $this->get($this->url($principal, $this->rango()))->assertOk()->assertHeader('Cache-Control', 'no-store, private')
             ->assertSee($pago->numero_recibo)->assertDontSee($ajeno->numero_recibo)->assertDontSee('Ver comprobante')
-            ->assertDontSee('Diagnóstico privado QA')->assertDontSee('Observación privada QA')->assertSee('Sprint 4')
+            ->assertDontSee('Diagnóstico privado QA')->assertDontSee('Observación privada QA')->assertDontSee('se incorporarán en el Sprint 4')
             ->assertViewHas('historial', fn (HistorialPagosResultado $h) => $h->totalParticular === '80000.00' && $h->totalCuotaModeradora === '0.00');
         $this->conceder($actor->rol, 'RF-035');
         $this->get($this->url($principal, $this->rango()))->assertSee('Ver comprobante');

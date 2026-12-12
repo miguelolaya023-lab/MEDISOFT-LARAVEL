@@ -24,7 +24,19 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['motivo_consulta', 'diagnostico_principal', 'observacion_final', 'descripcion_tratamiento']);
-        $exceptions->render(function (ValidationException $exception, Request $request): ?Response {
+        $esOperacionSprintCuatro = static fn (Request $request): bool => $request->is(
+            'cuotas/*', 'tramites-eps/*', 'pagos-particulares/anulaciones', 'pagos-particulares/anulaciones/*',
+        );
+        $exceptions->render(function (ValidationException $exception, Request $request) use ($esOperacionSprintCuatro): ?Response {
+            if ($esOperacionSprintCuatro($request) && $request->isMethod('POST')) {
+                $request->session()->forget('_old_input');
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => 'Revise los datos de la operación.', 'errors' => $exception->errors()], 422);
+                }
+
+                return redirect($request->url())->withErrors($exception->errors());
+            }
+
             if ($request->routeIs('pagos-particulares.liquidaciones.store', 'pagos-particulares.pagos.store')) {
                 $request->session()->forget('_old_input');
                 if ($request->expectsJson()) {
@@ -58,7 +70,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->withErrors($exception->errors())->header('Cache-Control', 'no-store, private');
         });
 
-        $exceptions->respond(function (Response $response, Throwable $exception, Request $request): Response {
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request) use ($esOperacionSprintCuatro): Response {
+            if ($esOperacionSprintCuatro($request)) {
+                $response->headers->set('Cache-Control', 'no-store, private');
+                $response->headers->set('Referrer-Policy', 'no-referrer');
+            }
             if ($request->routeIs('pagos-particulares.consultas.index', 'pacientes.historial-pagos.*')) {
                 $response->headers->set('Referrer-Policy', 'no-referrer');
             }
@@ -69,8 +85,8 @@ return Application::configure(basePath: dirname(__DIR__))
             return $response;
         });
 
-        $esFalloSqlProtegido = static function (Throwable $exception, Request $request): bool {
-            if (! $request->routeIs('antecedentes.index', 'antecedentes.store', 'antecedentes.edit', 'antecedentes.update', 'atenciones.clinica.*', 'pacientes.historia.show', 'pacientes.historial.*', 'pacientes.historial-pagos.*', 'pagos-particulares.*')) {
+        $esFalloSqlProtegido = static function (Throwable $exception, Request $request) use ($esOperacionSprintCuatro): bool {
+            if (! $esOperacionSprintCuatro($request) && ! $request->routeIs('antecedentes.index', 'antecedentes.store', 'antecedentes.edit', 'antecedentes.update', 'atenciones.clinica.*', 'pacientes.historia.show', 'pacientes.historial.*', 'pacientes.historial-pagos.*', 'pagos-particulares.*')) {
                 return false;
             }
             do {
@@ -88,6 +104,16 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
             $modulo = match (true) {
+                request()->routeIs('pagos-particulares.anulaciones.*') => 'RF-037',
+                request()->routeIs('cuotas.liquidaciones.*') => 'RF-038',
+                request()->routeIs('cuotas.recaudos.*') => 'RF-039',
+                request()->routeIs('recaudos.comprobantes.*') => 'RF-040',
+                request()->routeIs('recaudos.consultas.*') => 'RF-041',
+                request()->routeIs('recaudos.anulaciones.*') => 'RF-042',
+                request()->routeIs('tramites-eps.creacion.*') => 'RF-043',
+                request()->routeIs('tramites-eps.soportes.*') => 'RF-044',
+                request()->routeIs('tramites-eps.radicaciones.*') => 'RF-045',
+                request()->routeIs('tramites-eps.estados.*') => 'RF-046',
                 request()->routeIs('pacientes.historial-pagos.*') => 'RF-014',
                 request()->routeIs('pagos-particulares.consultas.index') => 'RF-036',
                 request()->routeIs('pagos-particulares.comprobantes.*') => 'RF-035',
@@ -110,6 +136,8 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
             $mensaje = match (true) {
+                $request->routeIs('cuotas.*', 'recaudos.*', 'pagos-particulares.anulaciones.*') => 'No fue posible completar la operación financiera. Intente nuevamente.',
+                $request->routeIs('tramites-eps.*') => 'No fue posible completar la operación del trámite EPS. Intente nuevamente.',
                 $request->routeIs('pacientes.historial-pagos.*') => 'No fue posible consultar el historial de pagos. Intente nuevamente.',
                 $request->routeIs('pagos-particulares.consultas.index') => 'No fue posible consultar los pagos particulares. Intente nuevamente.',
                 $request->routeIs('pagos-particulares.comprobantes.*') => 'No fue posible consultar el comprobante. Intente nuevamente.',
