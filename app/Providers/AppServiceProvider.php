@@ -35,6 +35,20 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('emitirComprobanteParticular', [ComprobanteParticularPolicy::class, 'emitirComprobanteParticular']);
         Gate::define('consultarPagosParticulares', [ConsultaPagoParticularPolicy::class, 'consultarPagosParticulares']);
         Gate::define('consultarHistorialPagos', [HistorialPagosPacientePolicy::class, 'consultarHistorialPagos']);
+        foreach ([
+            'anularPagoParticular' => 'RF-037',
+            'liquidarCuotaModeradora' => 'RF-038',
+            'registrarRecaudo' => 'RF-039',
+            'emitirComprobanteCuota' => 'RF-040',
+            'consultarRecaudos' => 'RF-041',
+            'anularRecaudo' => 'RF-042',
+            'crearTramiteEps' => 'RF-043',
+            'adjuntarSoporteEps' => 'RF-044',
+            'radicarTramiteEps' => 'RF-045',
+            'actualizarEstadoTramiteEps' => 'RF-046',
+        ] as $habilidad => $permiso) {
+            Gate::define($habilidad, static fn (User $user): bool => $user->tienePermiso($permiso));
+        }
         ResetPassword::toMailUsing(function (User $user, #[\SensitiveParameter] string $token): MailMessage {
             $url = rtrim(config('app.url'), '/').route('password.reset', ['token' => $token, 'email' => $user->getEmailForPasswordReset()], false);
 

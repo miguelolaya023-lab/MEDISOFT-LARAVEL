@@ -39,6 +39,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('welcome'));
 Route::middleware(['auth', 'active'])->group(function () {
+    Route::middleware(PreventClinicalResponseCaching::class)->group(function (): void {
+        require __DIR__.'/s4_finanzas.php';
+        require __DIR__.'/s4_consulta.php';
+        require __DIR__.'/s4_tramites.php';
+    });
     Route::get('/dashboard', fn () => view('dashboard'))->middleware('verified')->name('dashboard');
     Route::get('/citas/eps/create', [CitaEpsController::class, 'create'])->name('citas.eps.create');
     Route::post('/citas/eps', [CitaEpsController::class, 'store'])->name('citas.eps.store');

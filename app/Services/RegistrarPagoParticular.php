@@ -117,13 +117,16 @@ class RegistrarPagoParticular
                 throw ValidationException::withMessages(['fecha_pago' => 'La fecha de pago debe estar entre la fecha local de finalización de la atención y hoy.']);
             }
             $vigente = $registro->pagoVigente()->lockForUpdate()->first();
-            if ($vigente !== null) {
-                return (string) $vigente->id;
-            }
 
-            $ultimo = $registro->pagosParticulares()->orderByDesc('id')->lockForUpdate()->first(['id', 'estado']);
+            $ultimo = $registro->pagosParticulares()
+                ->when($vigente !== null, fn ($historial) => $historial->where('id', '<', $vigente->id))
+                ->orderByDesc('id')->lockForUpdate()->first(['id', 'estado']);
             if ($generacion !== $this->generacion($ultimo)) {
                 throw ValidationException::withMessages(['intencion' => 'El historial de pagos cambió. Vuelva a abrir el formulario y confirme nuevamente.']);
+            }
+
+            if ($vigente !== null) {
+                return (string) $vigente->id;
             }
 
             $pago = $registro->pagosParticulares()->create([
@@ -164,7 +167,7 @@ class RegistrarPagoParticular
             ->firstOrFail();
     }
 
-    private function exigirParticular(Liquidacion $liquidacion, AtencionMedica $atencion): void
+    public function exigirParticular(Liquidacion $liquidacion, AtencionMedica $atencion): void
     {
         abort_unless($liquidacion->atencion_medica_id === $atencion->id && $liquidacion->modalidad === 'PARTICULAR'
             && preg_match('/\A[0-9]{1,10}\.[0-9]{2}\z/', $liquidacion->valor_total) && $liquidacion->valor_total !== '0.00'

@@ -166,7 +166,8 @@ class PagoParticularMySqlTest extends TestCase
         $this->postJson($this->url($liquidacion), $obsoleta)->assertRedirect($primero->headers->get('Location'));
         $this->assertSame(1, $liquidacion->pagosParticulares()->count());
         $this->assertFalse($liquidacion->pagosParticulares()->where('clave_envio', $obsoleta['clave_envio'])->exists());
-        DB::table('pagos_particulares')->where('id', $historico->id)->update(['estado' => 'ANULADO']);
+        DB::table('pagos_particulares')->where('id', $historico->id)->update(['estado' => 'ANULADO',
+            'fecha_anulacion' => now(), 'anulado_por' => $actor->id, 'motivo_anulacion' => encrypt('Anulación ficticia de prueba.', false)]);
         $this->postJson($this->url($liquidacion), $obsoleta)->assertUnprocessable()->assertJsonValidationErrors('intencion');
         $this->assertSame(1, $liquidacion->pagosParticulares()->count());
         $this->assertSame($auditorias + 1, Auditoria::query()->where('entidad', 'PagoParticular')->count());
@@ -185,7 +186,8 @@ class PagoParticularMySqlTest extends TestCase
         $this->assertSame(2, $liquidacion->pagosParticulares()->count());
         $this->assertSame(1, $this->auditorias($historico));
         $this->assertSame(1, $this->auditorias($reemplazo));
-        DB::table('pagos_particulares')->where('id', $reemplazo->id)->update(['estado' => 'ANULADO']);
+        DB::table('pagos_particulares')->where('id', $reemplazo->id)->update(['estado' => 'ANULADO',
+            'fecha_anulacion' => now(), 'anulado_por' => $actor->id, 'motivo_anulacion' => encrypt('Anulación ficticia de prueba.', false)]);
         $this->postJson($this->url($liquidacion), $obsoleta)->assertUnprocessable()->assertJsonValidationErrors('intencion');
         $this->postJson($this->url($liquidacion), $this->datos($liquidacion))->assertRedirect();
         $tercero = $liquidacion->pagoVigente()->sole();

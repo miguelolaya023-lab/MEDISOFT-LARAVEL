@@ -152,7 +152,8 @@ class PagoParticularTest extends TestCase
         $this->assertNotSame($datos['clave_envio'], $obsoleta['clave_envio']);
         $this->assertDatabaseCount('pagos_particulares', 1);
         $this->assertDatabaseCount('auditorias', 1);
-        DB::table('pagos_particulares')->where('id', $anulado->id)->update(['estado' => 'ANULADO']);
+        DB::table('pagos_particulares')->where('id', $anulado->id)->update(['estado' => 'ANULADO',
+            'fecha_anulacion' => now(), 'anulado_por' => $actor->id, 'motivo_anulacion' => encrypt('Anulación ficticia de prueba.', false)]);
         $this->postJson($this->url($liquidacion), $obsoleta)->assertUnprocessable()->assertJsonValidationErrors('intencion');
         $this->assertDatabaseCount('pagos_particulares', 1);
         $this->assertDatabaseCount('auditorias', 1);

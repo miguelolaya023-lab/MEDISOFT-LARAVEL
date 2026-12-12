@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Paciente;
 use App\Models\PagoParticular;
-use Brick\Math\BigDecimal;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +45,7 @@ class ConsultarPagosParticulares
             }
 
             return [
-                'total' => $this->totalVigente((clone $consulta)->where('pagos_particulares.estado', 'REGISTRADO')),
+                'total' => TotalMonetario::sumar((clone $consulta)->where('pagos_particulares.estado', 'REGISTRADO')->toBase(), 'pagos_particulares.valor_pagado'),
                 'pagos' => $consulta->orderByDesc('pagos_particulares.fecha_pago')->orderByDesc('pagos_particulares.id')
                     ->paginate(20, [
                         'pagos_particulares.numero_recibo', 'pagos_particulares.fecha_pago', 'pagos_particulares.metodo_pago',
@@ -75,7 +74,7 @@ class ConsultarPagosParticulares
     }
 
     /** @return Builder<PagoParticular> */
-    private function filtrada(array $filtros): Builder
+    public function filtrada(array $filtros): Builder
     {
         $consulta = PagoParticular::query()
             ->join('liquidaciones as liquidacion', 'liquidacion.id', '=', 'pagos_particulares.liquidacion_id')
@@ -103,20 +102,5 @@ class ConsultarPagosParticulares
         }
 
         return $consulta;
-    }
-
-    /** @param Builder<PagoParticular> $consulta */
-    private function totalVigente(Builder $consulta): string
-    {
-        if (DB::getDriverName() !== 'sqlite') {
-            return (string) BigDecimal::of($consulta->sum('pagos_particulares.valor_pagado'))->toScale(2);
-        }
-
-        $total = BigDecimal::zero();
-        foreach ($consulta->toBase()->selectRaw('CAST(pagos_particulares.valor_pagado AS TEXT) AS importe')->cursor() as $fila) {
-            $total = $total->plus($fila->importe);
-        }
-
-        return (string) $total->toScale(2);
     }
 }

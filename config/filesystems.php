@@ -38,6 +38,15 @@ return [
             'report' => false,
         ],
 
+        'soportes_eps' => [
+            'driver' => 'local',
+            'root' => storage_path('app/soportes-eps'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

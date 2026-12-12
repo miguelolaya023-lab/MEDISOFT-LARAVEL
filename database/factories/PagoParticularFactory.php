@@ -10,6 +10,17 @@ use Illuminate\Support\Str;
 /** @extends Factory<PagoParticular> */
 class PagoParticularFactory extends Factory
 {
+    public function configure(): static
+    {
+        return $this->afterMaking(function (PagoParticular $pago): void {
+            if ($pago->estado === 'ANULADO') {
+                $pago->motivo_anulacion ??= 'Anulación de prueba.';
+                $pago->fecha_anulacion ??= now();
+                $pago->anulado_por ??= $pago->creado_por;
+            }
+        });
+    }
+
     public function definition(): array
     {
         return [
