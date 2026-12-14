@@ -8,6 +8,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class TramiteCobroEps extends Model
 {
+    public const FORMATO_RADICADO = 'regex:/\A[A-Z0-9][A-Z0-9_.\/-]*\z/';
+
+    public static function normalizarNumero(string $numero): string
+    {
+        return strtoupper(trim($numero));
+    }
+
     public $timestamps = false;
 
     protected $table = 'tramites_cobro_eps';

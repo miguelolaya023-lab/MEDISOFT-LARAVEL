@@ -45,6 +45,15 @@ class AppServiceProvider extends ServiceProvider
             'crearTramiteEps' => 'RF-043',
             'adjuntarSoporteEps' => 'RF-044',
             'radicarTramiteEps' => 'RF-045',
+            'consultarTramiteEps' => 'RF-047',
+            'listarTramitesEps' => 'RF-048',
+            'informeAtenciones' => 'RF-049',
+            'informeIngresos' => 'RF-050',
+            'informeRecaudos' => 'RF-051',
+            'informeRemisiones' => 'RF-052',
+            'informeTramites' => 'RF-053',
+            'exportarInformes' => 'RF-062',
+            'consultarAuditoria' => 'RF-063',
             'actualizarEstadoTramiteEps' => 'RF-046',
         ] as $habilidad => $permiso) {
             Gate::define($habilidad, static fn (User $user): bool => $user->tienePermiso($permiso));

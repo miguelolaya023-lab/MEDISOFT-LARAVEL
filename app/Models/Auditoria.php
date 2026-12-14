@@ -11,6 +11,14 @@ class Auditoria extends Model
 
     protected $fillable = ['user_id', 'accion', 'entidad', 'registro_id', 'fecha_hora', 'resultado', 'descripcion'];
 
+    /** Un veto de Eloquent también debe revertir la operación de negocio. */
+    public function save(array $options = []): bool
+    {
+        throw_unless(parent::save($options), \RuntimeException::class, 'No se pudo registrar la auditoría.');
+
+        return true;
+    }
+
     protected function casts(): array
     {
         return ['fecha_hora' => 'datetime'];

@@ -147,7 +147,7 @@
             </div>
         @endcanany
 
-        @canany(['crearTramiteEps', 'adjuntarSoporteEps', 'radicarTramiteEps', 'actualizarEstadoTramiteEps'])
+        @canany(['crearTramiteEps', 'adjuntarSoporteEps', 'radicarTramiteEps', 'actualizarEstadoTramiteEps', 'consultarTramiteEps', 'listarTramitesEps'])
             <div class="med-nav-group" role="group" aria-labelledby="med-nav-tramites">
                 <p id="med-nav-tramites" class="med-nav-label">Trámites EPS</p>
                 @can('crearTramiteEps')
@@ -162,8 +162,32 @@
                 @can('actualizarEstadoTramiteEps')
                     <x-shell-link :href="route('tramites-eps.estados.index')" icon="document" :active="request()->routeIs('tramites-eps.estados.*')">Actualizar estado de trámite EPS</x-shell-link>
                 @endcan
+                @can('consultarTramiteEps')
+                    <x-shell-link :href="route('tramites-eps.consulta')" icon="document" :active="request()->routeIs('tramites-eps.consulta')">Consultar trámite</x-shell-link>
+                @endcan
+                @can('listarTramitesEps')
+                    <x-shell-link :href="route('tramites-eps.listado')" icon="document" :active="request()->routeIs('tramites-eps.listado')">Listar trámites</x-shell-link>
+                @endcan
             </div>
         @endcanany
+
+        @canany(['informeAtenciones', 'informeIngresos', 'informeRecaudos', 'informeRemisiones', 'informeTramites'])
+            <div class="med-nav-group" role="group" aria-labelledby="med-nav-informes">
+                <p id="med-nav-informes" class="med-nav-label">Informes</p>
+                @foreach (\App\Services\ConsultarInformes::TITULOS as $tipoInforme => $nombreInforme)
+                    @can('informe'.ucfirst($tipoInforme))
+                        <x-shell-link :href="route('informes.'.$tipoInforme)" icon="document" :active="request()->routeIs('informes.'.$tipoInforme)">{{ $nombreInforme }}</x-shell-link>
+                    @endcan
+                @endforeach
+            </div>
+        @endcanany
+
+        @can('consultarAuditoria')
+            <div class="med-nav-group" role="group" aria-labelledby="med-nav-auditoria">
+                <p id="med-nav-auditoria" class="med-nav-label">Auditoría</p>
+                <x-shell-link :href="route('auditoria.index')" icon="document" :active="request()->routeIs('auditoria.index')">Consultar auditoría</x-shell-link>
+            </div>
+        @endcan
 
         @can('viewAny', \App\Models\User::class)
             <div class="med-nav-group" role="group" aria-labelledby="med-nav-admin">
