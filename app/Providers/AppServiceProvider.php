@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\Rol;
 use App\Models\User;
 use App\Policies\ComprobanteParticularPolicy;
 use App\Policies\ConsultaPagoParticularPolicy;
 use App\Policies\HistorialPagosPacientePolicy;
 use App\Policies\LiquidacionPolicy;
 use App\Policies\PagoParticularPolicy;
+use App\Policies\RolPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -29,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(Rol::class, RolPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
         Gate::define('liquidarParticular', [LiquidacionPolicy::class, 'liquidarParticular']);
         Gate::define('registrarPagoParticular', [PagoParticularPolicy::class, 'registrarPagoParticular']);

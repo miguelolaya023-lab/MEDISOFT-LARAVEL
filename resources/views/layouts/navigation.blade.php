@@ -189,12 +189,17 @@
             </div>
         @endcan
 
-        @can('viewAny', \App\Models\User::class)
+        @if (Gate::allows('viewAny', \App\Models\User::class) || Gate::allows('viewAny', \App\Models\Rol::class))
             <div class="med-nav-group" role="group" aria-labelledby="med-nav-admin">
                 <p id="med-nav-admin" class="med-nav-label">Administración</p>
-                <x-shell-link :href="route('usuarios.index')" icon="people" :active="request()->routeIs('usuarios.*')">Usuarios</x-shell-link>
+                @can('viewAny', \App\Models\User::class)
+                    <x-shell-link :href="route('usuarios.index')" icon="people" :active="request()->routeIs('usuarios.*')">Usuarios</x-shell-link>
+                @endcan
+                @can('viewAny', \App\Models\Rol::class)
+                    <x-shell-link :href="route('roles.index')" icon="shield" :active="request()->routeIs('roles.*')">Roles</x-shell-link>
+                @endcan
             </div>
-        @endcan
+        @endif
     </nav>
 
     <div class="med-sidebar-footer">
