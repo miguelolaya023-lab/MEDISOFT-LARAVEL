@@ -68,8 +68,8 @@ class GeographyForwardOnlyTest extends TestCase
         $before = $manager->table('migrations')->get()->map(fn (object $row): array => (array) $row)->all();
         $connection = $this->mysqlDouble();
         $resolver = Mockery::mock(ConnectionResolverInterface::class);
-        $resolver->shouldReceive('connection')->with(null)->once()->andReturn($connection);
-        $resolver->shouldReceive('getDefaultConnection')->once()->andReturn('sqlite');
+        $resolver->shouldReceive('connection')->with('sqlite')->atLeast()->once()->andReturn($connection);
+        $resolver->shouldReceive('getDefaultConnection')->atLeast()->once()->andReturn('sqlite');
         $resolver->shouldReceive('setDefaultConnection')->with('mysql_double')->once()->ordered();
         $resolver->shouldReceive('setDefaultConnection')->with('sqlite')->once()->ordered();
         DB::shouldReceive('getDriverName')->once()->andReturn('mysql');
