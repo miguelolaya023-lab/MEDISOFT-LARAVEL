@@ -122,7 +122,14 @@ class DemoMedisoftSeeder extends Seeder
             $hoy = now('America/Bogota')->startOfDay();
             foreach (range(0, 4) as $offset) {
                 $fecha = $hoy->copy()->addDays($offset)->toDateString();
-                foreach ([['08:00:00', '12:00:00'], ['14:00:00', '17:00:00']] as [$inicio, $fin]) {
+                $bloques = [
+                    ['08:00:00', '12:00:00', 30],
+                    ['14:00:00', '17:00:00', 30],
+                ];
+                if ($offset === 0) {
+                    $bloques[] = ['17:00:00', '23:50:00', 10];
+                }
+                foreach ($bloques as [$inicio, $fin, $duracion]) {
                     $existe = DisponibilidadMedica::query()
                         ->where('medico_id', $perfilMedico->id)
                         ->whereDate('fecha', $fecha)
@@ -134,7 +141,7 @@ class DemoMedisoftSeeder extends Seeder
                             'fecha' => $fecha,
                             'hora_inicio' => $inicio,
                             'hora_fin' => $fin,
-                            'duracion_minutos' => 30,
+                            'duracion_minutos' => $duracion,
                         ]);
                     }
                 }
