@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\SoporteTramiteEps;
+use App\Models\TramiteCobroEps;
 use App\Services\ArchivosSoporteEps;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -13,7 +14,7 @@ class OperacionTramiteEpsRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if ($this->routeIs('tramites-eps.radicaciones.store') && is_string($this->input('numero_radicado'))) {
-            $this->merge(['numero_radicado' => strtoupper(trim($this->input('numero_radicado')))]);
+            $this->merge(['numero_radicado' => TramiteCobroEps::normalizarNumero($this->input('numero_radicado'))]);
         }
     }
 
@@ -26,7 +27,7 @@ class OperacionTramiteEpsRequest extends FormRequest
                 'observacion' => ['nullable', 'string', 'max:300'],
             ],
             'tramites-eps.radicaciones.store' => [
-                'numero_radicado' => ['required', 'string', 'max:100', 'regex:/\A[A-Z0-9][A-Z0-9_.\/-]*\z/'],
+                'numero_radicado' => ['required', 'string', 'max:100', TramiteCobroEps::FORMATO_RADICADO],
                 'fecha_radicacion' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now('America/Bogota')->toDateString()],
             ],
             'tramites-eps.estados.store' => [

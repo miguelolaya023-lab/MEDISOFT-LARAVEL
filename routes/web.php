@@ -23,6 +23,7 @@ use App\Http\Controllers\PacienteStateController;
 use App\Http\Controllers\PagoParticularController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RemisionEpsController;
+use App\Http\Controllers\RolController;
 use App\Http\Controllers\TratamientoController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\PreventClinicalResponseCaching;
@@ -34,6 +35,7 @@ use App\Models\Eps;
 use App\Models\HistoriaClinica;
 use App\Models\Paciente;
 use App\Models\RemisionEps;
+use App\Models\Rol;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -43,6 +45,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         require __DIR__.'/s4_finanzas.php';
         require __DIR__.'/s4_consulta.php';
         require __DIR__.'/s4_tramites.php';
+        require __DIR__.'/s5.php';
     });
     Route::get('/dashboard', fn () => view('dashboard'))->middleware('verified')->name('dashboard');
     Route::get('/citas/eps/create', [CitaEpsController::class, 'create'])->name('citas.eps.create');
@@ -162,6 +165,14 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::patch('/usuarios/{user}/inactivar', [UserController::class, 'inactivate'])->name('usuarios.inactivate');
     Route::patch('/usuarios/{user}/activar', [UserController::class, 'activate'])->name('usuarios.activate');
     Route::patch('/usuarios/{user}/rol', [UserController::class, 'assignRole'])->name('usuarios.assign-role');
+    Route::prefix('roles')->name('roles.')->middleware(PreventClinicalResponseCaching::class)->group(function (): void {
+        Route::get('/', [RolController::class, 'index'])->can('viewAny', Rol::class)->name('index');
+        Route::get('/create', [RolController::class, 'create'])->can('create', Rol::class)->name('create');
+        Route::post('/', [RolController::class, 'store'])->can('create', Rol::class)->name('store');
+        Route::get('/{rol}/edit', [RolController::class, 'edit'])->whereNumber('rol')->can('update', 'rol')->name('edit');
+        Route::match(['put', 'patch'], '/{rol}', [RolController::class, 'update'])->whereNumber('rol')->can('update', 'rol')->name('update');
+        Route::delete('/{rol}', [RolController::class, 'destroy'])->whereNumber('rol')->can('delete', 'rol')->name('destroy');
+    });
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });

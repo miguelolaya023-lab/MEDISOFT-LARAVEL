@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\Rol;
 use App\Models\User;
 use App\Policies\ComprobanteParticularPolicy;
 use App\Policies\ConsultaPagoParticularPolicy;
 use App\Policies\HistorialPagosPacientePolicy;
 use App\Policies\LiquidacionPolicy;
 use App\Policies\PagoParticularPolicy;
+use App\Policies\RolPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -29,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(Rol::class, RolPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
         Gate::define('liquidarParticular', [LiquidacionPolicy::class, 'liquidarParticular']);
         Gate::define('registrarPagoParticular', [PagoParticularPolicy::class, 'registrarPagoParticular']);
@@ -45,6 +48,15 @@ class AppServiceProvider extends ServiceProvider
             'crearTramiteEps' => 'RF-043',
             'adjuntarSoporteEps' => 'RF-044',
             'radicarTramiteEps' => 'RF-045',
+            'consultarTramiteEps' => 'RF-047',
+            'listarTramitesEps' => 'RF-048',
+            'informeAtenciones' => 'RF-049',
+            'informeIngresos' => 'RF-050',
+            'informeRecaudos' => 'RF-051',
+            'informeRemisiones' => 'RF-052',
+            'informeTramites' => 'RF-053',
+            'exportarInformes' => 'RF-062',
+            'consultarAuditoria' => 'RF-063',
             'actualizarEstadoTramiteEps' => 'RF-046',
         ] as $habilidad => $permiso) {
             Gate::define($habilidad, static fn (User $user): bool => $user->tienePermiso($permiso));
